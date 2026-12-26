@@ -1,0 +1,17 @@
+# Secrets: never upload these
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local data generated at runtime
+chroma_data/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

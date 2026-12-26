@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HR/IT Helpdesk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310a37f'/%3E%3Cpath d='M9 11h14v9h-8l-4 3v-3H9z' fill='white'/%3E%3C/svg%3E">
+  <!-- Runs before the page draws, so dark mode never flashes white -->
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-auth="unknown">
+  <!-- ───────── Sign in (demo login) ───────── -->
+  <section class="login" id="login" aria-labelledby="login-title">
+    <button class="icon-btn login-theme" id="theme-toggle-login" type="button" aria-label="Switch between light and dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <form class="login-card" id="login-form" autocomplete="off">
+      <div class="welcome-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v10h-9l-5 4v-4H4z" fill="currentColor"/></svg>
+      </div>
+      <h1 id="login-title">Sign in to HR/IT Helpdesk</h1>
+      <p class="login-sub">Employees see their own details. HR can look up anyone and manage tickets.</p>
+      <label for="login-id">Employee ID</label>
+      <input id="login-id" name="emp_id" placeholder="E102" maxlength="10" required autocapitalize="characters" spellcheck="false">
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" maxlength="200" required>
+      <p class="login-error" id="login-error" role="alert"></p>
+      <button class="login-btn" id="login-btn" type="submit">Sign in</button>
+      <div class="demo-box">
+        <strong>Demo accounts</strong>
+        <div class="demo-users">
+          <button type="button" class="demo-user" data-id="E102"><b>Priya Sharma</b><span>E102 · Employee</span></button>
+          <button type="button" class="demo-user" data-id="E107"><b>Kavya Reddy</b><span>E107 · Employee</span></button>
+          <button type="button" class="demo-user" data-id="E110"><b>Sanjay Gupta</b><span>E110 · HR</span></button>
+        </div>
+        <p>Any ID from E101 to E115 works; the HR department (E109, E110) gets HR access.
+          Password: <code>DEMO_PASSWORD</code> from <code>.env</code> (default <code>demo123</code>).</p>
+      </div>
+    </form>
+  </section>
+
+  <div class="layout">
+    <!-- ───────── Sidebar ───────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v10h-9l-5 4v-4H4z" fill="currentColor"/></svg>
+          </span>
+          <span>HR/IT Helpdesk</span>
+        </div>
+        <button class="icon-btn only-mobile" id="close-sidebar" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <button class="new-chat" id="new-chat" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        New chat
+      </button>
+      <a class="new-chat" id="panel-link" href="/hr" hidden>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        HR panel
+      </a>
+
+      <nav class="examples" id="examples" aria-label="Example questions">
+        <!-- filled by app.js from /api/examples -->
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <span class="user-avatar" id="user-avatar" aria-hidden="true"></span>
+          <div class="user-info">
+            <strong id="user-name"></strong>
+            <span id="user-role"></span>
+          </div>
+          <button class="icon-btn" id="logout" type="button" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+          </button>
+        </div>
+        <div class="guard-badge" title="Prompt-injection blocking, PII redaction and HR/IT-only answers">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <div>
+            <strong>Guardrails active</strong>
+            <span>Injection blocking · PII redaction · HR/IT only</span>
+          </div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span class="label-dark">Dark mode</span>
+          <span class="label-light">Light mode</span>
+        </button>
+        <p class="fineprint">Demo data only. Answers can be wrong: check important details with HR.</p>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ───────── Main area ───────── -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="open-sidebar" type="button" aria-label="Open menu">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-title">HR/IT Helpdesk <span class="model-chip">Gemini · RAG · MCP</span><span class="role-chip" id="role-chip" hidden>HR access</span></div>
+        <button class="icon-btn" id="theme-toggle-top" type="button" aria-label="Switch between light and dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 17.7l1.4-1.4"/></svg>
+        </button>
+      </header>
+
+      <section class="chat" id="chat" aria-live="polite">
+        <!-- Empty state: shown until the first question -->
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v10h-9l-5 4v-4H4z" fill="currentColor"/></svg>
+          </div>
+          <h1 id="welcome-title">How can I help you today?</h1>
+          <p id="welcome-sub">Ask about leave, policies, devices, VPN or passwords, or raise a ticket.</p>
+          <div class="cards" id="cards"><!-- filled by app.js for your role --></div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <!-- ───────── Composer ───────── -->
+      <footer class="composer-wrap">
+        <form class="composer" id="composer" data-mode="idle" autocomplete="off">
+          <!-- Normal mode: text box -->
+          <textarea id="input" rows="1" maxlength="4000" placeholder="Ask anything about HR or IT…" aria-label="Your question"></textarea>
+
+          <!-- Recording mode: replaces the text box -->
+          <div class="recording" aria-live="polite">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="rec-time" id="rec-time">0:00</span>
+            <div class="rec-wave" id="rec-wave" aria-hidden="true"></div>
+            <span class="rec-hint" id="rec-hint">Release to send</span>
+          </div>
+
+          <!-- The mic never moves: while recording, Cancel takes the Send button's place -->
+          <div class="composer-actions">
+            <button class="mic-btn" id="mic" type="button" aria-label="Record a question: hold to talk, or tap to start and tap again to send" title="Hold to talk, or tap to start">
+              <svg class="icon-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              <svg class="icon-stop" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+            </button>
+            <button class="icon-btn rec-cancel" id="rec-cancel" type="button" aria-label="Cancel recording" title="Cancel (Esc)">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <button class="send-btn" id="send" type="submit" aria-label="Send" disabled>
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </form>
+        <p class="composer-note" id="composer-note">Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line · 🎤 hold to talk, or tap to start</p>
+      </footer>
+    </main>
+  </div>
+
+  <template id="tpl-user">
+    <div class="msg msg-user"><div class="bubble"></div></div>
+  </template>
+  <template id="tpl-bot">
+    <div class="msg msg-bot">
+      <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10h-9l-5 4v-4H4z" fill="currentColor"/></svg></div>
+      <div class="bot-body">
+        <div class="content"></div>
+        <div class="meta"></div>
+        <div class="details" hidden></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

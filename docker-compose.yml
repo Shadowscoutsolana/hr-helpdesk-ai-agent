@@ -1,0 +1,76 @@
+# Start everything:   docker compose up -d --build     then open http://localhost:7860
+# Settings come from .env (copy .env.example). Each service gets only the settings it needs.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      HR_READONLY_PASSWORD: ${HR_READONLY_PASSWORD}   # read by db/init.sql
+      HR_WRITER_PASSWORD: ${HR_WRITER_PASSWORD}       # read by db/init.sql
+    ports:
+      - "127.0.0.1:5433:5432"        # PC port 5433 -> container port 5432 (5432 is used by a local Postgres)
+    volumes:
+      - pgdata:/var/lib/postgresql/data              # keeps data between restarts
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mcp-server:
+    build: .
+    image: hr-helpdesk-agent
+    command: ["python", "mcp_server/server.py"]
+    environment:                       # database access only: no Gemini key, no admin password
+      POSTGRES_HOST: postgres          # the service name works as a host name inside Docker
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      HR_READONLY_PASSWORD: ${HR_READONLY_PASSWORD}
+      HR_WRITER_PASSWORD: ${HR_WRITER_PASSWORD}
+      MCP_HOST: 0.0.0.0                # listen on the Docker network, not only inside the container
+      MCP_PORT: "8001"
+      MCP_ALLOWED_HOSTS: "mcp-server:*,localhost:*,127.0.0.1:*"   # keeps DNS-rebinding protection on
+    ports:
+      - "127.0.0.1:8001:8001"          # optional: lets MCP Inspector and eval.py on your PC reach it
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8001), 2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    image: hr-helpdesk-agent
+    command: ["python", "app.py"]
+    environment:                       # Gemini, voice and login only: no database passwords
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_JUDGE_MODEL: ${GEMINI_JUDGE_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_STT_MODEL: ${GEMINI_STT_MODEL:-gemini-3.1-flash-lite}
+      TTS_VOICE: ${TTS_VOICE:-en-IN-NeerjaNeural}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo123}   # demo login (any employee ID + this password)
+      SESSION_SECRET: ${SESSION_SECRET:-}        # signs the login cookie; empty = random at each start
+      MCP_URL: http://mcp-server:8001/mcp
+      APP_HOST: 0.0.0.0
+      APP_PORT: "7860"
+    ports:
+      - "127.0.0.1:7860:7860"          # only this PC can open the app
+    depends_on:
+      mcp-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:

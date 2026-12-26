@@ -1,0 +1,21 @@
+# MCP server (step 2)
+mcp>=2.3,<3              # official MCP Python SDK (MCPServer, Client)
+psycopg[binary]>=3.2,<4  # Postgres driver
+python-dotenv>=1.0       # reads .env when running outside Docker
+
+# RAG (step 3)
+chromadb>=1.5,<2         # vector database, runs inside the app; includes a small local embedding model
+tokenizers<1             # chromadb 1.5 breaks with tokenizers 1.0 (enable_truncation was removed)
+
+# Guardrails (step 4) and agent (step 5)
+langchain-google-genai>=4.6,<5   # Gemini: injection/topic judge and the agent's brain
+langchain>=1.7,<2                # create_agent: the ReAct loop
+langgraph>=1.3,<2                # the 3-step pipeline: input guard -> agent -> output guard
+
+# Web UI and voice (step 6)
+fastapi>=0.115,<1                # web server and JSON API for the page in web/
+uvicorn>=0.30,<1                 # runs the FastAPI app
+python-multipart>=0.0.9          # lets FastAPI receive the recorded audio file
+edge-tts>=7,<8                   # text to speech (free Microsoft neural voices, no key)
+
+# Not langchain-mcp-adapters: it still requires mcp<2, so agent/tools.py has its own small MCP bridge.

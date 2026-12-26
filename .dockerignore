@@ -1,0 +1,13 @@
+# Secrets: never bake them into the image (docker-compose passes settings in at run time)
+.env
+
+# Local-only folders
+.venv/
+venv/
+chroma_data/
+__pycache__/
+*.pyc
+.git/
+.vscode/
+.idea/
+.claude/
